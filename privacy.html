@@ -181,11 +181,31 @@ footer a { text-decoration: none; } footer a:hover { color: var(--fg); }
 (function () {
   try {
     var root = document.documentElement, saved = localStorage.getItem("duesko-lang");
-    if (saved && saved !== root.lang && root.dataset.alt) location.replace(root.dataset.alt + location.search + location.hash);
+    if (saved && saved !== root.lang && root.dataset.alt) {
+      window.dueskoLeaving = true;
+      try { sessionStorage.setItem("duesko-from", document.referrer); } catch (e) {}
+      location.replace(root.dataset.alt + location.search + location.hash);
+    }
     document.addEventListener("click", function (e) {
       var link = e.target.closest && e.target.closest("[data-set-lang]");
       if (link) localStorage.setItem("duesko-lang", link.getAttribute("data-set-lang"));
     });
+  } catch (e) {}
+})();
+</script>
+<script>
+/* Counts the visit: which page and from which site, without cookies. */
+(function () {
+  try {
+    if (window.dueskoLeaving || !navigator.sendBeacon) return;
+    var from = document.referrer;
+    try {
+      var kept = sessionStorage.getItem("duesko-from");
+      if (kept !== null) { from = kept; sessionStorage.removeItem("duesko-from"); }
+    } catch (e) {}
+    var host = from ? new URL(from).hostname : "";
+    if (host === location.hostname) host = "";
+    navigator.sendBeacon("https://stepanix-license.stepsergius.workers.dev/hit/duesko?p=privacy-en&r=" + encodeURIComponent(host));
   } catch (e) {}
 })();
 </script>
@@ -228,7 +248,7 @@ footer a { text-decoration: none; } footer a:hover { color: var(--fg); }
 <h2>Purchases</h2>
 <p>Duesko Pro is sold through Creem, our merchant of record. Creem processes your payment, handles taxes and sends your receipt and license key. Your payment details are handled by Creem and its payment partners under their own privacy policy; we never see your card number. We receive your name, email address, country and order details so we can provide your license and support.</p>
 <h2>This website</h2>
-<p>This website is hosted by GitHub Pages. GitHub may log technical data such as your IP address for security. The site loads fonts from Google Fonts, which receives your IP address when the fonts are downloaded. The site uses no cookies and no analytics. The language you choose for this site is saved only in your browser.</p>
+<p>This website is hosted by GitHub Pages. GitHub may log technical data such as your IP address for security. The site loads fonts from Google Fonts, which receives your IP address when the fonts are downloaded. The site uses no cookies and no third-party analytics. It counts visits on our own server, without cookies: only the page, your country and the site you came from; your IP address is not kept. The language you choose for this site is saved only in your browser.</p>
 <h2>Emails</h2>
 <p>If you write to us, we use your email address and message only to reply to you. We do not send newsletters or marketing emails.</p>
 <h2>Your rights</h2>

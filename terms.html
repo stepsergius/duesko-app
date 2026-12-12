@@ -181,11 +181,31 @@ footer a { text-decoration: none; } footer a:hover { color: var(--fg); }
 (function () {
   try {
     var root = document.documentElement, saved = localStorage.getItem("duesko-lang");
-    if (saved && saved !== root.lang && root.dataset.alt) location.replace(root.dataset.alt + location.search + location.hash);
+    if (saved && saved !== root.lang && root.dataset.alt) {
+      window.dueskoLeaving = true;
+      try { sessionStorage.setItem("duesko-from", document.referrer); } catch (e) {}
+      location.replace(root.dataset.alt + location.search + location.hash);
+    }
     document.addEventListener("click", function (e) {
       var link = e.target.closest && e.target.closest("[data-set-lang]");
       if (link) localStorage.setItem("duesko-lang", link.getAttribute("data-set-lang"));
     });
+  } catch (e) {}
+})();
+</script>
+<script>
+/* Counts the visit: which page and from which site, without cookies. */
+(function () {
+  try {
+    if (window.dueskoLeaving || !navigator.sendBeacon) return;
+    var from = document.referrer;
+    try {
+      var kept = sessionStorage.getItem("duesko-from");
+      if (kept !== null) { from = kept; sessionStorage.removeItem("duesko-from"); }
+    } catch (e) {}
+    var host = from ? new URL(from).hostname : "";
+    if (host === location.hostname) host = "";
+    navigator.sendBeacon("https://stepanix-license.stepsergius.workers.dev/hit/duesko?p=terms-en&r=" + encodeURIComponent(host));
   } catch (e) {}
 })();
 </script>

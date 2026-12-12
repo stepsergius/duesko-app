@@ -181,11 +181,31 @@ footer a { text-decoration: none; } footer a:hover { color: var(--fg); }
 (function () {
   try {
     var root = document.documentElement, saved = localStorage.getItem("duesko-lang");
-    if (saved && saved !== root.lang && root.dataset.alt) location.replace(root.dataset.alt + location.search + location.hash);
+    if (saved && saved !== root.lang && root.dataset.alt) {
+      window.dueskoLeaving = true;
+      try { sessionStorage.setItem("duesko-from", document.referrer); } catch (e) {}
+      location.replace(root.dataset.alt + location.search + location.hash);
+    }
     document.addEventListener("click", function (e) {
       var link = e.target.closest && e.target.closest("[data-set-lang]");
       if (link) localStorage.setItem("duesko-lang", link.getAttribute("data-set-lang"));
     });
+  } catch (e) {}
+})();
+</script>
+<script>
+/* Counts the visit: which page and from which site, without cookies. */
+(function () {
+  try {
+    if (window.dueskoLeaving || !navigator.sendBeacon) return;
+    var from = document.referrer;
+    try {
+      var kept = sessionStorage.getItem("duesko-from");
+      if (kept !== null) { from = kept; sessionStorage.removeItem("duesko-from"); }
+    } catch (e) {}
+    var host = from ? new URL(from).hostname : "";
+    if (host === location.hostname) host = "";
+    navigator.sendBeacon("https://stepanix-license.stepsergius.workers.dev/hit/duesko?p=privacy-uk&r=" + encodeURIComponent(host));
   } catch (e) {}
 })();
 </script>
@@ -228,7 +248,7 @@ footer a { text-decoration: none; } footer a:hover { color: var(--fg); }
 <h2>Покупки</h2>
 <p>Duesko Pro продається через Creem — нашого продавця (merchant of record). Creem приймає оплату, сплачує податки й надсилає квитанцію та ключ ліцензії. Платіжні дані обробляють Creem і його партнери за власною політикою приватності; номера вашої картки ми не бачимо. Ми отримуємо ваше ім'я, email, країну й дані замовлення, щоб надати ліцензію й підтримку.</p>
 <h2>Цей сайт</h2>
-<p>Сайт розміщено на GitHub Pages. GitHub може записувати технічні дані, як-от IP-адресу, з міркувань безпеки. Сайт завантажує шрифти з Google Fonts, який під час цього отримує вашу IP-адресу. Сайт не використовує cookie й аналітики. Вибрана мова сайту зберігається лише у вашому браузері.</p>
+<p>Сайт розміщено на GitHub Pages. GitHub може записувати технічні дані, як-от IP-адресу, з міркувань безпеки. Сайт завантажує шрифти з Google Fonts, який під час цього отримує вашу IP-адресу. Сайт не використовує cookie і сторонньої аналітики. Він рахує відвідування на нашому власному сервері, без cookie: лише сторінку, вашу країну й сайт, з якого ви прийшли; IP-адреса не зберігається. Вибрана мова сайту зберігається лише у вашому браузері.</p>
 <h2>Листи</h2>
 <p>Якщо ви нам пишете, ми використовуємо вашу адресу й лист лише для відповіді. Ми не надсилаємо розсилок чи рекламних листів.</p>
 <h2>Ваші права</h2>
