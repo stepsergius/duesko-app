@@ -38,7 +38,7 @@ Duesko keeps track of what you pay for, reminds you before every charge and show
 - Attachments and tax
 - Lists, your own categories and payment methods
 - Colour schemes and app icons
-- Up to 3 Macs, free updates
+- Up to 3 computers (Mac or Windows), free updates
 
 ## Questions
 
